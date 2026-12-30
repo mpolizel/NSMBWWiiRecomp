@@ -391,6 +391,39 @@ Mario Bros. Wii.
   that shake both hands. The tutorial's film has a thin upright line at its middle.
 - Settings are kept by game, in `sb4-recomp/<title>`.
 
+## Upscalers and path tracing in the other games
+
+Until 30 December 2026 a port was set up without the makers' upscalers. `prepare` now takes `--dlss`,
+`--fsr` and `--xess`, each with its maker's licence accepted (`recomplauncher::accepted_kits`), and
+fetches them beside the game's program (`hd/kits`); the manifest offers them as options.
+
+Tried on an RTX 5070, on recorded frames of all eight games: DLSS, AMD's FSR, the engine's own FSR and
+XeSS all draw the right picture. In play: DLSS in Donkey Kong and New Super Mario Bros. Wii; FSR frame
+generation in Donkey Kong (60 to 120). DLSS frame generation was not seen: it needs Windows'
+hardware-accelerated GPU scheduling, off on that computer.
+
+Path tracing runs in Galaxy, Mario Kart, Epic Mickey, Donkey Kong, Kirby and Bully; it takes about 16
+seconds to compile the first time, drawn as ever until then (so a replay needs `SB4_REPLAYS=1200`).
+Kirby is too dark in a cave and Donkey Kong's sand has specks. It stays off unless chosen.
+
+Found by looking at pictures one after another, not at one (a still says nothing of flicker), and mended:
+
+- A game that reads its picture back half way (New Super Mario Bros. Wii, Donkey Kong, Mario Kart) hands it
+  over in parts, cut elsewhere from picture to picture. The upscaler forgot its history at each. Now each
+  part's motion is from the whole of the picture before (`joined`), and the motion vectors go on over them.
+- A flat world held against depth is not the interface (`flat_world`).
+- Textures painted in the framebuffer each time (Mario's hills take their light from them) get no jitter
+  (`texture_draws`).
+- Path traced, a framebuffer copy painted once is a texture, not a reflection (`painted_once`): Bully's
+  jacket was a mirror.
+
+- An interface drawn with the scene (Kirby, Mario) trembled with FSR and XeSS: standing still and opaque, it
+  now keeps half its history (mode 3 of `motion_out`; with all of it, a digit that changed kept bits of the last).
+
+Left: with XeSS that interface still trembles a little.
+The shaders are compiled apart: `cargo run -p sb4-shaders` after changing one, or the change is not there.
+A recorded frame does not hold textures painted before it (Bully's jacket is black in one): play up to it.
+
 ## What another game still lacks
 
 1. **More kinds of controllers.** Two players at most, the second without a Nunchuk. Missing: the
