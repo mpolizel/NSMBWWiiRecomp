@@ -101,7 +101,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: |
-            A test version of **New Super Mario Bros. Wii** (Wii) for PC. Plays from the title screen into World 1-1. Expect bugs.
+            A test version of **New Super Mario Bros. Wii** (Wii) for PC. Plays from the title screen into World 1-1, with a gamepad: a button shakes the Wii Remote and the right stick tilts it. A gamepad's motion sensors should do both too, which was not tested yet, nor were the later levels. Expect bugs.
 
             Nothing of the game comes with it: it is built on your PC from your own copy (SMNE01), about 15 minutes the first time. How to play it is in the README.
 

@@ -335,12 +335,24 @@ Remote on this engine, a gamepad's sensors, the remote's speaker in the template
 `crates/settings/src/profile.rs` says what the menus know of a game, found by the start of its disc
 code: what each action does there, where a gamepad and the keyboard have it from the start, which
 rows apply (second player, tilting, the hero's drop shadow), and how a shake is made. A game with none gets
-`PLAIN`: the remote's button names, nothing of Galaxy's. So far: the Galaxies and Bully.
+`PLAIN`: the remote's button names, nothing of Galaxy's. So far: the Galaxies, Bully and New Super
+Mario Bros. Wii.
 
 - `Swing::Together` holds one pose with both hands (Galaxy's spin). `Swing::EachHand` throws the
   remote (`shake`) or the Nunchuk (`nunchuk_shake`) forward and back by itself: Bully averages the
   change of acceleration over 15 samples and wants more than 1.8 g (801f7f10), which a held pose
   never gives. Its punches are pad buttons 12 (remote, right) and 13 (Nunchuk, left).
+- `Swing::UpAndDown` turns both hands up and down, the other way at each read: New Super Mario Bros.
+  Wii counts four frames whose pull along y changed by 0.28 g (800b6250), so Galaxy's pose, which
+  only goes sideways, was no shake there (no spin, no propeller) until 29 December 2026.
+- `stick_tilts`: the right stick rolls the remote where a game points at nothing and tilts lifts
+  (New Super Mario Bros. Wii), with or without a gamepad's sensors. `look X Y` does it in a script.
+- PlayStation and Switch pads need `SDL3.dll` beside the game for their sensors: a port's `prepare`
+  puts it there (`ports.rs`). Bully's and Super Mario Galaxy's v0.0.1rc did not.
+- **Sound a game is a little late with** (`Dsp::wait_for_game`): AX mixes 3 ms at a time, and the
+  game's thread can be busy for 1 to 2 ms with one graphics command (New Super Mario Bros. Wii
+  changes a large texture every frame). A buffer not said in time was silence at once, 60 times a
+  second; now it is waited for up to 12 ms, out of the 30 ms the output keeps, and caught up with.
 - To write one: the game's own controls page is the best source (`SB4_CTL` with `press` and `shot`).
   `SPIN` and `NSPIN` shake the remote and the Nunchuk there. `SB4_MENU=controls:24` opens our menu on
   a row, to look at it in the background.

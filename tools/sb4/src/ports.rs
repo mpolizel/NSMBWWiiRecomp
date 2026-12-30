@@ -227,6 +227,14 @@ fn prepare_in(port: &Port, args: &Args) -> Result<ExitCode, String> {
     if !port.program(&root).is_file() {
         return Err(format!("the build ended, but the game's program is not in {}: set up again", port.program(&root).display()));
     }
+    // The game reads PlayStation and Switch pads' motion through SDL 3 beside it (on Linux its
+    // window too, where the system has none). A download that fails leaves the game built.
+    recomplauncher::progress(0.98, "Getting SDL 3, for gamepads with motion sensors");
+    if let Some(dir) = port.program(&root).parent()
+        && let Err(e) = crate::sdl::place(&root.join("sdl"), &[dir.to_path_buf()])
+    {
+        println!("note: {e}; without SDL 3 beside the game, PlayStation and Switch pads are read without their motion, touchpad and vibration");
+    }
     std::fs::write(&stamp_file, stamp).map_err(|e| format!("{} could not be written: {e}", stamp_file.display()))?;
     recomplauncher::progress(1.0, "Ready to play");
     Ok(ExitCode::SUCCESS)

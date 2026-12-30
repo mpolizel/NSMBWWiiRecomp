@@ -11,7 +11,7 @@ with Vulkan, at any resolution and aspect ratio, with the fps unlocked.
 
 ## State
 
-Plays from the title screen into World 1-1. It is a work in progress: expect bugs.
+Plays from the title screen into World 1-1, with a gamepad: a button shakes the Wii Remote and the right stick tilts it. A gamepad's motion sensors should do both too, which was not tested yet, nor were the later levels. It is a work in progress: expect bugs.
 
 ## Playing
 
