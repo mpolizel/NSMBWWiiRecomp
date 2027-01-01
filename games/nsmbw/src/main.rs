@@ -10,6 +10,13 @@ sb4_host::os_hooks!(save_context: orig_fn_801acdb0, init_context: orig_fn_801acf
 // The Wii Remotes. Its KPAD is a version between Galaxy 1's and Galaxy 2's: channels of 1400
 // bytes, records of 0xB0 (its one caller reads 16 into 0xB00 bytes).
 sb4_host::pad_hooks!(probe: orig_fn_801e0f40, get_info_async: orig_fn_801e12c0, control_motor: orig_fn_801e14e0);
+sb4_host::speaker_hooks!(
+    control: orig_fn_801e1e20,
+    is_enabled: orig_fn_801e1dd0,
+    can_send: orig_fn_801e35f0,
+    send: orig_fn_801e3680,
+    encode: orig_fn_80227ef0,
+);
 
 static PADS: sb4_host::pad::PadLibrary = sb4_host::pad::PadLibrary {
     kpad_channel0: 0x803a_1ac8,
@@ -22,9 +29,28 @@ static PADS: sb4_host::pad::PadLibrary = sb4_host::pad::PadLibrary {
     motor_enabled: Some(0x8042_aab8),
     remote_idle: Some(0x8042_a854),
     nunchuk: true,
-    speaker: None,
+    speaker: Some(sb4_host::pad::Speaker { volume: 0x8042_aab7 }),
     wheel: false,
 };
+
+/// The game's sounds: besides the streams, those the archive (Sound/wii_mj2d_sound.brsar) has for its
+/// `PLAYER_BGM_` players: the hurry-up call, the star's tune and the drums of Yoshi.
+static SOUNDS: sb4_host::sound::Nw4r = sb4_host::sound::Nw4r {
+    stream: 0x8034_f218,
+    number: 0x9c,
+    volume: 0xb0,
+    music: &[(0xaf, 0xaf), (0x66f, 0x66f), (0x78e, 0x7af)],
+};
+
+unsafe extern "Rust" {
+    safe fn orig_fn_80266dc0(c: &mut sb4_host::Cpu);
+}
+
+/// `BasicSound::UpdateParam`, with the music or the effects volume in it.
+#[unsafe(no_mangle)]
+pub fn hle_sound_update(c: &mut sb4_host::Cpu) {
+    SOUNDS.update(c, |c| orig_fn_80266dc0(c));
+}
 
 struct Game;
 
@@ -50,6 +76,10 @@ impl Port for Game {
     fn guest_os(&self) -> GuestOs {
         // __OSDispatchInterrupt and the decrementer's callback.
         GuestOs { dispatch_interrupt: 0x801b_1610, decrementer_callback: 0x801a_b760 }
+    }
+
+    fn offers(&self) -> sb4_host::Offers {
+        sb4_host::Offers { language: true, sound_classes: true, ..sb4_host::Offers::NONE }
     }
 
     fn commit(&self) -> Option<&'static str> {
